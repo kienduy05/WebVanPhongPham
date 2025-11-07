@@ -1,0 +1,74 @@
+﻿@using WebVanPhongPham.Models
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model PagedList<ProductSale>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle text-center">
+        <thead class="table-danger">
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Giảm (%)</th>
+                <th>Giá sau giảm</th>
+                <th>Giới hạn</th>
+                <th>Đã bán</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-start">
+                            <strong>@item.Product.ProductName</strong>
+                        </td>
+                        <td>@item.Product.Category.CategoryName</td>
+                        <td><span class="badge bg-info text-dark">@item.DiscountPercent %</span></td>
+                        <td class="text-success fw-bold">@String.Format("{0:N0}₫", item.SalePrice)</td>
+                        <td>@item.SaleQtyLimit</td>
+                        <td>@item.SaleQtySold</td>
+                        <td>
+                            @if (item.IsSaled==true)
+                            {
+                                <span class="badge bg-success"><i class="mdi mdi-check"></i> Đang sale</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary"><i class="mdi mdi-close"></i> Ngừng sale</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.ProductSaleId" class="btn btn-primary btn-sm me-1">
+                                <i class="mdi mdi-pencil"></i>
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.ProductSaleId" class="btn btn-info btn-sm me-1">
+                                <i class="mdi mdi-eye"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.ProductSaleId" class="btn btn-danger btn-sm">
+                                <i class="mdi mdi-delete"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Hiện chưa có chương trình khuyến mãi nào.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@Html.PagedListPager(Model,
+page => Url.Action("Filter", "ProductSale", new { area = "Admin", page = page, isSaled = ViewBag.IsSaled }),
+    new X.PagedList.Mvc.Core.PagedListRenderOptions
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" }
+    })
+

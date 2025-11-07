@@ -1,0 +1,135 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Contact Us";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-section set-bg" data-setbg="@Url.Content("~/uploads/general/breadcrumb.jpg")">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>Liên hệ chúng tôi</h2>
+                    <div class="breadcrumb__option">
+                        <a href="@Url.Action("Index", "Home")">Home</a>
+                        <span>Contact Us</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb Section End -->
+<!-- Contact Section Begin -->
+<section class="contact spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-3 col-sm-6 text-center">
+                <div class="contact__widget">
+                    <span class="icon_phone"></span>
+                    <h4>Điện thoại</h4>
+                    <p>@ViewBag.Phone</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-3 col-sm-6 text-center">
+                <div class="contact__widget">
+                    <span class="icon_pin_alt"></span>
+                    <h4>Địa chỉ</h4>
+                    <p>@ViewBag.Address</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-3 col-sm-6 text-center">
+                <div class="contact__widget">
+                    <span class="icon_clock_alt"></span>
+                    <h4>Giờ mở cửa</h4>
+                    <p>@ViewBag.OpenTime</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-3 col-sm-6 text-center">
+                <div class="contact__widget">
+                    <span class="icon_mail_alt"></span>
+                    <h4>Email</h4>
+                    <p>@ViewBag.Email</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Contact Section End -->
+<!-- Map Begin -->
+<div class="map">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4582.404963986447!2d105.8034205!3d21.028154500000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab424a50fff9%3A0xbe3a7f3670c0a45f!2zVHLGsOG7nW5nIMSQ4bqhaSBI4buNYyBHaWFvIFRow7RuZyBW4bqtbiBU4bqjaQ!5e1!3m2!1svi!2s!4v1761150655393!5m2!1svi!2s"
+            width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+<!-- Map End -->
+<!-- Contact Form Begin -->
+<div class="contact-form spad">
+    <div class="container">
+        @if (TempData["ContactError"] is string err && !string.IsNullOrWhiteSpace(err))
+        {
+            <div class="alert alert-danger" role="alert">@err</div>
+        }
+        @if (TempData["ContactSuccess"] is string ok && !string.IsNullOrWhiteSpace(ok))
+        {
+            <div class="alert alert-success" role="alert">@ok</div>
+        }
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="contact__form__title">
+                    <h2>Để lại lời nhắn của bạn</h2>
+                </div>
+            </div>
+        </div>
+
+        <form id="contactForm" asp-controller="Home" asp-action="Contact" method="post">
+            @Html.AntiForgeryToken()
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <textarea name="LeaveMessageYourMessage" placeholder="Nhập lời nhắn của bạn" required></textarea>
+                    <button type="submit" class="site-btn">GỬI</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Contact Form End -->
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('contactForm');
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const fd = new FormData(form);
+                try {
+                    const resp = await fetch('@Url.Action("ContactAjax", "Home")', {
+                        method: 'POST',
+                        body: fd,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    // Chưa đăng nhập
+                    if (resp.status === 401) {
+                        const data = await resp.json().catch(() => ({}));
+                        alert(data.message || 'Bạn cần đăng nhập để gửi lời nhắn.');
+                        window.location.href = data.loginUrl || '@Url.Action("Login", "Access")';
+                        return;
+                    }
+
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok) {
+                        alert(data.message || 'Gửi lời nhắn thất bại.');
+                        return;
+                    }
+
+                    alert(data.message || 'Gửi lời nhắn thành công!');
+                    form.reset();
+                } catch {
+                    alert('Có lỗi xảy ra. Vui lòng thử lại.');
+                }
+            });
+        })();
+    </script>
+}

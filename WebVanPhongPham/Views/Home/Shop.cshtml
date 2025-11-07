@@ -1,0 +1,398 @@
+﻿@{
+    ViewData["Title"] = "Shop";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+@using X.PagedList.Mvc.Core
+@using X.PagedList
+@using Microsoft.EntityFrameworkCore
+@using WebVanPhongPham.ViewModels
+@model WebVanPhongPham.ViewModels.ProductListViewModel
+
+<!-- Product Section Begin -->
+<section class="product spad shopMainContent">
+    <div class="container">
+
+        <!-- 🔥 SALE OFF -->
+        <div class="col-lg-12">
+            <div class="product__discount">
+                <div class="section-title text-center product__discount__title">
+                    <h2>🔥 Khuyến mãi 🔥</h2>
+                </div>
+
+                @if (Model.sales != null && Model.sales.Any())
+                {
+                    <div class="product__discount__slider owl-carousel">
+                        @foreach (var item in Model.sales.Take(8))
+                        {
+                            var sale = item.ProductSales?.FirstOrDefault(ps => ps.IsSaled == true);
+                            var salePrice = sale?.SalePrice ?? item.ProductPrice;
+                            var discount = sale?.DiscountPercent ?? 0;
+                            var quantitySold = sale?.SaleQtySold ?? 0;
+                            var ConLai = sale?.SaleQtyLimit - quantitySold ?? 0;
+                            <div class="item">
+                                <div class="card h-100 shadow-sm border-0 product-card position-relative">
+
+                                    @if (discount > 0)
+                                    {
+                                        <span class="position-absolute top-0 start-0 translate-middle-y bg-danger text-white px-2 py-1 rounded-end small fw-bold" style="top:12px;">
+                                            -@discount%
+                                        </span>
+                                        <span class="badge-stock bg-primary text-white px-2 py-1 small fw-bold">
+                                            Còn lại:  @ConLai
+                                        </span>
+                                        
+                                    }
+
+                                    <div class="text-center p-3">
+                                        <a asp-controller="Home" asp-action="ProductDetail" asp-route-maSp="@item.ProductId" class="text-decoration-none text-reset">
+                                            @if (!string.IsNullOrEmpty(item.ProductImage))
+                                            {
+                                                <img src="~/uploads/products/@item.ProductImage" alt="@item.ProductName"
+                                                     class="img-fluid product-cover" />
+                                            }
+                                            else
+                                            {
+                                                <img src="~/images/no-image.png" alt="No Image"
+                                                     class="img-fluid product-cover" />
+                                            }
+                                        </a>
+                                    </div>
+
+                                    <div class="card-body text-center">
+                                        <h6 class="fw-bold">
+                                            <a asp-controller="Home" asp-action="ProductDetail" asp-route-maSp="@item.ProductId" class="text-decoration-none text-dark product-name">
+                                                @item.ProductName
+                                            </a>
+                                        </h6>
+
+                                        <div>
+                                            <span class="sale-old-price me-2">@String.Format("{0:N0} ₫", item.ProductPrice)</span>
+                                            <span class="text-danger fw-bold sale-new-price">@String.Format("{0:N0} ₫", salePrice)</span>
+                                        </div>
+
+                                        <button class="btn btn-sm btn-outline-danger mt-2 add-to-cart-btn" data-id="@item.ProductId">
+                                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-12">
+                            <p class="text-center text-muted">Không có sản phẩm khuyến mãi.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- 🔹 DANH MỤC + SẢN PHẨM -->
+        <div class="row">
+            <div class="col-lg-3 col-md-5">
+                <div class="sidebar">
+                    @await Component.InvokeAsync("DanhMucSpShop")
+                </div>
+            </div>
+
+            <div style="margin-top:8%;" class="col-lg-9 col-md-7">
+                <div id="shop-content">
+                    @await Html.PartialAsync("_PartialProducts", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Product Section End -->
+
+@section Scripts {
+    <script>
+        // 🟢 Click danh mục (lọc sản phẩm theo mid)
+        $(document).on('click', '.shop-category', function (e) {
+            e.preventDefault();
+            var mid = $(this).data('mid');
+            if (mid === undefined) return;
+
+            // Active visual
+            $('.shop-categories li, .shop-categories a').removeClass('active');
+            $(this).addClass('active');
+            $(this).closest('li').addClass('active');
+
+            var url = '@Url.Action("ProductByCategoryID", "Home")';
+            $.get(url, { mid: mid }, function (html) {
+                $('#shop-content').html(html);
+                $('html, body').animate({ scrollTop: $('#shop-content').offset().top - 80 }, 300);
+            }).fail(function (xhr) {
+                console.error(xhr.responseText);
+                alert('Không thể tải sản phẩm theo danh mục, kiểm tra Console.');
+            });
+        });
+
+        // 🟢 Phân trang AJAX
+        $(document).on('click', '#shop-content .pagination a', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('href');
+            if (!url) return;
+
+            $.get(url, function (html) {
+                $('#shop-content').html(html);
+            }).fail(function (xhr) {
+                console.error(xhr.responseText);
+                alert('Không thể tải trang, kiểm tra Console.');
+            });
+        });
+
+        
+
+        // 🟢 Khởi tạo Owl Carousel
+        $(function () {
+            function initSaleCarousel() {
+                var $c = $('.product__discount__slider.owl-carousel');
+                if (!$c.length || typeof $.fn.owlCarousel !== 'function') return;
+
+                if ($c.hasClass('owl-loaded')) {
+                    $c.trigger('destroy.owl.carousel');
+                    $c.removeClass('owl-loaded');
+                    $c.find('.owl-stage-outer').children().unwrap();
+                }
+
+                $c.owlCarousel({
+                    loop: true,
+                    margin: 20,
+                    nav: true,
+                    dots: false,
+                    autoplay: true,
+                    autoplayTimeout: 2000,
+                    smartSpeed: 600,
+                    autoplayHoverPause: true,
+                    navText: ['<i class="bi bi-chevron-left"></i>', '<i class="bi bi-chevron-right"></i>'],
+                    responsive: {
+                        0: { items: 1 },
+                        576: { items: 2 },
+                        768: { items: 3 },
+                        992: { items: 4 }
+                    }
+                });
+            }
+
+            initSaleCarousel();
+            $(document).on('ajaxComplete', function () {
+                initSaleCarousel();
+            });
+        });
+    </script>
+    <style>
+        /* ===== CSS tùy chỉnh Shop giữ nguyên giao diện cũ ===== */
+
+        .product-cover {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 8px;
+        }
+
+        .pagination .page-link {
+            color: #0d6efd;
+            border: 1px solid #dee2e6;
+            padding: 0;
+            margin: 0 6px;
+            border-radius: 0.375rem;
+            min-width: 44px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+            .pagination .page-link:hover {
+                background-color: #0d6efd;
+                color: white;
+                border-color: #0d6efd;
+            }
+
+        .pagination .page-item.active .page-link {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+        }
+
+        .sale-old-price {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+
+        .sale-new-price {
+            font-size: 1.05rem;
+        }
+
+        .shopMainContent {
+            background-color: #EFF0F3;
+        }
+
+        .shop-categories li a {
+            display: block;
+            padding: 8px 12px;
+            color: #333;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+            .shop-categories li a:hover {
+                background-color: #f1f5f9;
+                color: #0d6efd;
+            }
+
+        .shop-categories li.active > a,
+        .shop-categories li > a.active {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+
+        .title-dm {
+            background: #0D6EFD;
+            font-weight: 600;
+            padding: 10px 16px;
+            position: relative;
+            display: block;
+        }
+
+            .title-dm::after {
+                content: "";
+                position: absolute;
+                left: 100%;
+                top: 50%;
+                transform: translateY(-50%);
+                height: 2px;
+                width: 1000px;
+                background: #0D6EFD;
+            }
+    </style>
+    <style>
+        /* ===== Căn đều sản phẩm & chỉnh khoảng cách ===== */
+
+        .products-row {
+            row-gap: 30px; /* Tăng khoảng cách giữa các hàng */
+            column-gap: 20px; /* Tăng khoảng cách giữa các cột */
+        }
+
+        .product-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            background-color: #fff;
+        }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            }
+
+            /* Giữ ảnh cố định tỷ lệ */
+            .product-card img {
+                width: 100%;
+                height: 180px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
+
+            /* Tên sản phẩm — giữ 2-3 dòng cho đều */
+            .product-card h6 {
+                font-weight: 600;
+                font-size: 0.95rem;
+                min-height: 48px; /* đủ chứa 2 dòng */
+                max-height: 60px; /* nếu dài hơn sẽ ẩn bớt */
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: -webkit-box;
+                -webkit-line-clamp: 2; /* Giới hạn 2 dòng */
+                -webkit-box-orient: vertical;
+                margin-bottom: 10px;
+            }
+
+            /* Nút thêm vào giỏ — luôn nằm cùng vị trí */
+            .product-card .card-body {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                height: 160px; /* đảm bảo đều chiều cao */
+            }
+
+            .product-card button {
+                margin-top: auto;
+            }
+
+        /* Căn khoảng giữa các card đều nhau */
+        .card-body p,
+        .card-body h6 {
+            margin-bottom: 8px;
+        }
+
+        /* ===== Giữ layout 3 sản phẩm / hàng, to hơn chút ===== */
+        .products-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between; /* dàn đều 3 item */
+            row-gap: 30px;
+            column-gap: 16px; /* thu nhỏ khoảng cách giữa các item */
+        }
+
+            /* Mỗi item chiếm khoảng 31% chiều rộng container */
+            .products-row > .col-lg-3,
+            .products-row > div {
+                flex: 0 0 31%;
+                max-width: 31%;
+            }
+
+
+
+        .products-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start; /* 👈 đổi lại để không dàn đều */
+            row-gap: 30px;
+            column-gap: 16px;
+        }
+
+            /* Khi chỉ còn 1 hoặc 2 sản phẩm thì tự căn giữa */
+            .products-row:has(> div:nth-child(1):nth-last-child(2)),
+            .products-row:has(> div:nth-child(1):nth-last-child(1)) {
+                justify-content: flex-start;
+            }
+
+
+    </style>
+    <style>
+        /* ===== Gắn nhãn số lượng còn lại góc phải ===== */
+        .badge-stock {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+            /* Màu chuẩn cho trạng thái */
+            .badge-stock.bg-primary {
+                background-color: #0d6efd !important; /* xanh Bootstrap */
+            }
+
+            .badge-stock.bg-secondary {
+                background-color: #6c757d !important; /* xám khi hết hàng */
+            }
+
+    </style>
+
+}

@@ -1,0 +1,159 @@
+﻿@using WebVanPhongPham.Data
+@inject IHttpContextAccessor HttpCtx
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var username = HttpCtx.HttpContext?.Session.GetString("Username");
+    var isAdmin = HttpCtx.HttpContext?.Session.GetString("IsAdmin");
+    var customerId = HttpCtx.HttpContext?.Session.GetInt32("CustomerID");
+    var db = new BtlwebContext();   
+}
+<header class="header">
+    <div class="header__top">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-6">
+                    <div class="header__top__left">
+                        <ul>
+                            <li><i class="fa fa-envelope"></i> vashop1@gmail.com </li>
+                            <li>Đặt hàng ngay hôm nay</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="header__top__right">
+                        <div class="header__top__right__social">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-linkedin"></i></a>
+                            <a href="#"><i class="fa fa-pinterest-p"></i></a>
+                        </div>
+                      
+                        <div class="header__top__right__auth">
+                            <div>
+                                @if (!string.IsNullOrEmpty(username) && isAdmin == "0")
+                                {
+                                    var customer = db.Customers.Find(customerId);
+                                    var name = customer?.CustomerName ?? username;
+                                    var id = customer.CustomerId;
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        <a asp-controller="CustomerKH" asp-action="Details" asp-route-id=@id ><span>👋 Hello, <strong>@name</strong></span></a>
+                                        <a class="btn btn-sm btn-light py-1 px-2" asp-controller="Access" asp-action="Logout">
+                                            <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-sm btn-warning text-dark" asp-controller="Access" asp-action="Login">
+                                        <i class="fa fa-user"></i> Đăng nhập
+                                    </a>
+                                }
+
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="header__logo">
+                    <a asp-controller="Home" asp-action="Index"><img src="@Url.Content("~/uploads/general/logo.png")" alt=""></a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <nav class="header__menu">
+                    <ul>
+                        <li class="active"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="Home" asp-action="Shop">Cửa hàng</a></li>
+                        <li><a asp-controller="Home" asp-action="Info">Thông tin</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="col-lg-3">
+                <div class="header__cart">
+                    <ul>
+                       
+                        <!-- THÊM: Chỉ thêm số đếm, không sửa gì khác -->
+                        <li style="position: relative;">
+                            <a href="javascript:void(0);" onclick="checkLoginForCart()">
+                                <i class="fa fa-shopping-bag"></i>
+                                <!-- THÊM: Số đếm -->
+                                <span id="cart-count">0</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="humberger__open">
+            <i class="fa fa-bars"></i>
+        </div>
+    </div>
+</header>
+
+<script>
+    function checkLoginForCart() {
+        @if (!string.IsNullOrEmpty(username))
+        {
+                <text>
+                // Đã đăng nhập chuyển đến trang giỏ hàng
+                window.location.href = '@Url.Action("ShoppingCart", "Home")';
+                </text>
+        }
+        else
+        {
+                <text>
+                // Chưa đăng nhập yêu cầu đăng nhập
+                alert('Bạn cần đăng nhập để xem giỏ hàng!');
+                window.location.href = '@Url.Action("Login", "Access")';
+                </text>
+        }
+    }
+</script>
+<script>
+    (function waitJQ(cb){ if(window.jQuery) cb(); else setTimeout(function(){ waitJQ(cb); }, 25); })(function(){
+
+        function refreshCartCount(){
+            $.get('@Url.Action("Cart_Count", "Home")')
+             .done(function(res){
+                var c = res?.count ?? 0;
+                var $b = $('#cart-count');
+                $b.text(c);
+                if (c > 0) $b.show(); else $b.hide();
+             });
+        }
+
+        $(document).off('click.cartAddId', '.add-to-cart-btn')
+                   .on('click.cartAddId', '.add-to-cart-btn', function(e){
+            e.preventDefault();
+            var id = $(this).data('id');
+
+            $.post('@Url.Action("Cart_AddId", "Home")', { productId: id, quantity: 1 })
+             .done(function(res){
+                if(res?.success){
+                    $('#cart-count').text(res.count).show();
+                    alert(res.message || 'Đã thêm sản phẩm vào giỏ hàng!');
+                }
+             })
+             .fail(function(xhr){
+                if(xhr?.status === 401){
+                    alert('Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng!');
+                    window.location.href = '@Url.Action("Login", "Access")';
+                } else if (xhr?.status === 404){
+                    alert('Sản phẩm không tồn tại hoặc ngừng kinh doanh!');
+                } else {
+                    alert('Không thể thêm sản phẩm. Vui lòng thử lại!');
+                }
+             });
+        });
+
+        $(function(){ refreshCartCount(); });
+    });
+</script>

@@ -1,0 +1,66 @@
+﻿@using X.PagedList.Mvc.Core
+@model X.PagedList.PagedList<WebVanPhongPham.Models.Product>
+
+<div class="row g-4">
+    
+    @if(!Model.Any())
+    {
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                Không có sản phẩm nào trong danh mục này.
+            </div>
+        </div>
+    }
+
+    @foreach (var item in Model)
+    {
+        <div class="col-lg-3 col-md-4 col-sm-6">         
+            <div class="card h-100 shadow-sm border-0 product-card">
+                <!-- Ảnh sản phẩm -->
+                <div class="text-center p-3">
+                    @if (!string.IsNullOrEmpty(item.ProductImage))
+                    {
+                        <img src="~/uploads/products/@item.ProductImage"
+                             alt="@item.ProductName"
+                             class="img-fluid"
+                             style="max-height: 180px; object-fit: cover; border-radius: 8px;" />
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png"
+                             alt="No Image"
+                             class="img-fluid"
+                             style="max-height: 180px; object-fit: cover; border-radius: 8px;" />
+                    }
+                </div>
+
+                <!-- Thông tin sản phẩm -->
+                <div class="card-body text-center">
+                    <h6 class="fw-bold">
+                        <a asp-controller="Home" asp-action="ProductDetail" asp-route-maSp="@item.ProductId" class="text-decoration-none text-dark product-name">
+                            @item.ProductName
+                        </a>
+                    </h6>
+                    <p class="text-danger fw-bold mb-2">@String.Format("{0:N0} ₫", item.ProductPrice)</p>
+
+                    <button class="btn btn-sm btn-outline-primary add-to-cart-btn" data-id="@item.ProductId">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+@if (Model.Any())
+{
+    @Html.PagedListPager(Model, page => Url.Action("FilterByCategory", new { page = page }),
+    new X.PagedList.Mvc.Core.PagedListRenderOptions()
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" }
+    })
+
+}

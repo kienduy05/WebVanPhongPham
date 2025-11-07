@@ -1,0 +1,281 @@
+﻿@{
+    ViewData["Title"] = "Giỏ hàng - VAShop";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-section set-bg" data-setbg="@Url.Content("~/uploads/general/breadcrumb.jpg")">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>Giỏ hàng</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        <span>Giỏ hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<section class="shoping-cart spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="alert alert-success text-center mb-4">
+                    <h4><i class="fa fa-check-circle"></i> Chào mừng bạn đến với giỏ hàng!</h4>
+                    <p>Bạn đã đăng nhập thành công.</p>
+                </div>
+
+                <div class="shoping__cart__table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="shoping__product">Sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Tổng</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Actions -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="shoping__cart__btns">
+                    <a asp-controller="Home" asp-action="Shop" class="primary-btn cart-btn">Tiếp tục mua sắm</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="shoping__checkout">
+                    <h5>Tổng giỏ hàng</h5>
+                    <ul>
+                        <li>Tổng phụ <span id="subtotal">0 VNĐ</span></li>
+                        <li>Phí vận chuyển <span>Miễn phí</span></li>
+                        <li>Tổng cộng <span id="total" class="text-danger fw-bold">0 VNĐ</span></li>
+                    </ul>
+                    <button class="primary-btn">Tiến hành thanh toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(document).on('mouseenter', '.shoping__cart__item', function () {
+                $(this).closest('tr').addClass('bg-light');
+            }).on('mouseleave', '.shoping__cart__item', function () {
+                $(this).closest('tr').removeClass('bg-light');
+            });
+        });
+
+        (function waitJQ(cb){ if(window.jQuery) cb(); else setTimeout(function(){ waitJQ(cb); }, 25); })(function(){
+            function vnd(n){ return (n||0).toLocaleString('vi-VN') + ' VNĐ'; }
+
+            function refreshTotals(totalAmount) {
+                $('#subtotal').text(vnd(totalAmount));
+                $('#total').text(vnd(totalAmount));
+            }
+
+            function updateHeaderCount(c) {
+                const $badge = $('#cart-count');
+                $badge.text(c);
+                if (c > 0) $badge.show(); else $badge.hide();
+            }
+
+            function loadCart(){
+                $.get('@Url.Action("Cart_GetItems", "Home")')
+                 .done(function(res){
+                    var $tbody = $('.shoping__cart__table table tbody');
+                    if(!$tbody.length) return;
+
+                    if(!res || !Array.isArray(res.items) || res.items.length === 0){
+                        $tbody.html('<tr><td colspan="5" class="text-center py-4">Giỏ hàng của bạn đang trống</td></tr>');
+                        refreshTotals(0);
+                        updateHeaderCount(0);
+                        return;
+                    }
+
+                    var rows = res.items.map(function(it){
+                        var img = it.productImage ? '@Url.Content("~/uploads/products/")' + it.productImage
+                                                  : '@Url.Content("~/LayoutOgani/img/cart/cart-1.jpg")';
+                        return `
+                            <tr data-product-id="${it.productId}" data-remaining="${it.remaining}">
+
+                              <td class="shoping__cart__item">
+                                <img src="${img}" alt="${it.productName}" style="width:80px;height:80px;object-fit:cover;">
+                                <h5>${it.productName}</h5>
+                              </td>
+                              <td class="shoping__cart__price">${vnd(it.unitPrice)}</td>
+                              <td class="shoping__cart__quantity">
+                                <div class="quantity">
+                                  <div class="pro-qty">
+                                    <span class="dec qtybtn">-</span>
+                                    <input type="text" value="${it.quantity}">
+                                    <span class="inc qtybtn">+</span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="shoping__cart__total">${vnd(it.lineTotal)}</td>
+                              <td class="shoping__cart__item__close"><span class="icon_close" style="cursor:pointer;" title="Xóa"></span></td>
+                            </tr>`;
+                    }).join('');
+
+                    $tbody.html(rows);
+                    refreshTotals(res.totalAmount);
+                 })
+                 .fail(function(){
+                    alert('Không tải được giỏ hàng. Vui lòng thử lại!');
+                 });
+            }
+
+            // Cập nhật số lượng
+            function sendUpdateQty(productId, quantity, $row) {
+                $.post('@Url.Action("Cart_UpdateQty", "Home")', { productId: productId, quantity: quantity })
+                 .done(function(res){
+                    if (res && res.success) {
+                        $row.find('.shoping__cart__total').text(vnd(res.lineTotal));
+                        refreshTotals(res.totalAmount);
+                        updateHeaderCount(res.cartCount);
+                        $row.find('.pro-qty input').val(quantity);
+                    }
+                 })
+                 .fail(function(xhr){
+                    if (xhr.status === 400 || xhr.status === 404) {
+                        const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Không thể cập nhật số lượng.';
+                        alert(msg);
+                    } else if (xhr.status === 401) {
+                        alert('Bạn cần đăng nhập!');
+                        window.location.href = '@Url.Action("Login", "Access")';
+                    } else {
+                        alert('Có lỗi khi cập nhật số lượng.');
+                    }
+                 });
+            }
+
+            // Sự kiện +/-
+            $(document).on('click', '.qtybtn', function(){
+                const $btn = $(this);
+                const $row = $btn.closest('tr');
+                const productId = parseInt($row.data('product-id'), 10);
+                const $input = $row.find('.pro-qty input');
+                let val = parseInt($input.val(), 10) || 1;
+                if ($btn.hasClass('inc')) {
+                            const remaining = parseInt($row.data('remaining'), 10) || 9999;
+                            if (val < remaining) {
+                                val += 1;
+                            } else {
+                                alert('Chỉ còn ' + remaining + ' sản phẩm có thể mua!');
+                                return; // ❌ không gọi API nữa
+                            }
+                        }
+                if ($btn.hasClass('dec')) val = Math.max(1, val - 1);
+
+                sendUpdateQty(productId, val, $row);
+            });
+
+            // Gõ số trực tiếp
+            $(document).on('change', '.pro-qty input', function(){
+                const $input = $(this);
+                const $row = $input.closest('tr');
+                const productId = parseInt($row.data('product-id'), 10);
+                const remaining = parseInt($row.data('remaining'), 10) || 9999;
+                let val = parseInt($input.val(), 10);
+
+                if (!Number.isInteger(val) || val < 1) val = 1;
+
+                // Kiểm tra giới hạn sale
+                if (val > remaining) {
+                    alert('Chỉ còn ' + remaining + ' sản phẩm có thể mua!');
+                    $input.val(remaining); // Reset về giới hạn
+                    val = remaining;
+                }
+                sendUpdateQty(productId, val, $row);
+            });
+
+            // Xóa sản phẩm
+            $(document).on('click', '.shoping__cart__item__close .icon_close', function(){
+                const $row = $(this).closest('tr');
+                const productId = parseInt($row.data('product-id'), 10);
+
+                $.post('@Url.Action("Cart_Remove", "Home")', { productId: productId })
+                 .done(function(res){
+                    if (res && res.success) {
+                        $row.remove();
+                        refreshTotals(res.totalAmount || 0);
+                        updateHeaderCount(res.cartCount || 0);
+                        const $tbody = $('.shoping__cart__table table tbody');
+                        if (!$tbody.find('tr').length || res.empty) {
+                            $tbody.html('<tr><td colspan="5" class="text-center py-4">Giỏ hàng của bạn đang trống</td></tr>');
+                        }
+                    }
+                 })
+                 .fail(function(xhr){
+                    if (xhr.status === 401) {
+                        alert('Bạn cần đăng nhập!');
+                        window.location.href = '@Url.Action("Login", "Access")';
+                    } else {
+                        alert('Xóa sản phẩm thất bại, vui lòng thử lại!');
+                    }
+                 });
+            });
+
+            // Thanh toán
+            $(document).on('click', '.shoping__checkout .primary-btn', function(e){
+                e.preventDefault();
+                if (!confirm('Bạn chắc chắn muốn thanh toán?')) return;
+
+                $.post('@Url.Action("Cart_Checkout", "Home")')
+                 .done(function(res){
+                    if (res && res.success) {
+                        alert('Thanh toán thành công! Mã đơn hàng: ' + res.orderId);
+                        const $tbody = $('.shoping__cart__table table tbody');
+                        $tbody.html('<tr><td colspan="5" class="text-center py-4">Giỏ hàng của bạn đang trống</td></tr>');
+                        refreshTotals(0);
+                        updateHeaderCount(0);
+                    }
+                 })
+                 .fail(function(xhr){
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Thanh toán thất bại!';
+                    alert(msg);
+                    if (xhr.status === 401) {
+                        window.location.href = '@Url.Action("Login", "Access")';
+                    }
+                 });
+            });
+
+            // Khởi tạo
+            $(function(){ loadCart(); });
+        });
+    </script>
+
+    <style>
+        .bg-light {
+            background-color: #f8f9fa !important;
+            transition: background-color 0.3s ease;
+        }
+
+        .icon_close:hover {
+            transform: scale(1.2);
+            transition: transform 0.2s ease;
+        }
+
+        .shoping__cart__table table {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+}

@@ -1,0 +1,58 @@
+﻿@model WebVanPhongPham.ViewModels.ProductListViewModel
+@using X.PagedList.Mvc.Core
+@using X.PagedList
+
+<div class="row g-4 gy-5 products-row">
+    @if (Model.PagedProducts != null && Model.PagedProducts.Any())
+    {
+        foreach (var item in Model.PagedProducts)
+        {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm border-0 product-card">
+                    <div class="text-center p-3">
+                        <a asp-controller="Home" asp-action="ProductDetail" asp-route-maSp="@item.ProductId">
+                            <img src="~/uploads/products/@(item.ProductImage ?? "no-image.png")"
+                                 alt="@item.ProductName"
+                                 class="img-fluid"
+                                 style="max-height:180px;object-fit:cover;border-radius:8px;" />
+                        </a>
+                    </div>
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">@item.ProductName</h6>
+                        <p class="text-danger fw-bold mb-2">@String.Format("{0:N0} ₫", item.ProductPrice)</p>
+                        <button class="btn btn-sm btn-outline-primary add-to-cart-btn" data-id="@item.ProductId">
+                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <p class="text-center text-muted">Không có sản phẩm nào.</p>
+        </div>
+    }
+</div>
+
+@{
+    var baseUrl = ViewData["PaginationBaseUrl"]?.ToString() ?? Url.Action("ProductByCategoryID", "Home");
+    Func<int, string> pageUrl = page => $"{baseUrl}{(baseUrl.Contains("?") ? "&" : "?")}page={page}";
+}
+
+@if (Model.PagedProducts != null && Model.PagedProducts.PageCount > 1)
+{
+    <div class="py-4">
+        <div class="d-flex justify-content-center">
+            <nav aria-label="Phân trang sản phẩm">
+                @Html.PagedListPager(Model.PagedProducts, page => pageUrl(page),
+                new X.PagedList.Mvc.Core.PagedListRenderOptions()
+                {
+                    LiElementClasses = new[] { "page-item" },
+                    PageClasses = new[] { "page-link" }
+                })
+        </nav>
+    </div>
+</div>
+}

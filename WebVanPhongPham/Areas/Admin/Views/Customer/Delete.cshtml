@@ -1,0 +1,108 @@
+﻿@model WebVanPhongPham.Models.Customer
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Xóa khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-alert-circle-outline"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-check-circle-outline"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="mdi mdi-account-remove"></i> Xóa khách hàng</h4>
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="mdi mdi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <div class="card-body">
+            <h5 class="text-danger fw-bold mb-3">
+                <i class="mdi mdi-alert-circle-outline"></i> Bạn có chắc chắn muốn xóa khách hàng này không?
+            </h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-account"></i> Họ và tên
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerName</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-phone"></i> Số điện thoại
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerPhone</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-home-map-marker"></i> Địa chỉ
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerAddress</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-email"></i> Email
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerEmail</dd>
+            </dl>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-end">
+            <form asp-action="Delete" class="m-0">
+                <input type="hidden" asp-for="CustomerId" />
+                <button type="submit" class="btn btn-danger me-2">
+                    <i class="mdi mdi-delete"></i> Xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="mdi mdi-arrow-left"></i> Hủy
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <style>
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        dt {
+            padding-top: 8px;
+            color: #495057;
+        }
+
+        dd {
+            padding-top: 8px;
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .card-header {
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            color: #fff;
+        }
+    </style>
+
+}

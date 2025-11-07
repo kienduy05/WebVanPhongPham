@@ -1,0 +1,57 @@
+﻿@model WebVanPhongPham.Models.Category
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-danger">
+    <div class="card-body">
+        <h4 class="card-title text-danger mb-3">
+            <i class="mdi mdi-alert-circle-outline me-2"></i> Xóa danh mục
+        </h4>
+        <hr />
+
+        @if (TempData["DeleteError"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="mdi mdi-close-circle"></i> @TempData["DeleteError"]
+            </div>
+        }
+
+        @if (TempData["DeleteSuccess"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="mdi mdi-check-circle"></i> @TempData["DeleteSuccess"]
+            </div>
+        }
+
+        <div class="alert alert-warning d-flex align-items-center">
+            <i class="mdi mdi-alert text-warning me-2" style="font-size: 1.5rem;"></i>
+            <div>
+                <strong>Cảnh báo:</strong> Hành động này không thể hoàn tác.
+                Danh mục sẽ bị xóa vĩnh viễn khỏi hệ thống.
+            </div>
+        </div>
+
+        <dl class="row mt-3">
+            <dt class="col-sm-3 fw-bold">Tên danh mục</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.CategoryName)</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post" class="mt-4">
+            <input type="hidden" asp-for="CategoryId" />
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="mdi mdi-arrow-left"></i> Quay lại
+                </a>
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="mdi mdi-delete-forever"></i> Xác nhận xóa
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

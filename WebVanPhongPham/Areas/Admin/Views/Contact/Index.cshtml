@@ -1,0 +1,83 @@
+﻿@model IEnumerable<WebVanPhongPham.Models.Contact>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Quản lý thông tin liên hệ";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="mdi mdi-account-box-outline me-2"></i> Quản lý thông tin liên hệ
+        </h4>
+       
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-center">
+                <tr>
+                    <th>Tiêu đề</th>
+                    <th>Nội dung</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="text-center">
+                            <td><strong>@item.ContactTitle</strong></td>
+                            <td>@item.ContactContent</td>
+                            
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.ContactId"
+                                   class="btn btn-sm btn-outline-warning me-1">
+                                    <i class="mdi mdi-pencil"></i> Sửa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">
+                            <i class="mdi mdi-information-outline fs-4"></i><br />
+                            Chưa có thông tin liên hệ nào.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .card-header h4 {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .table thead th {
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: #495057;
+    }
+
+    .btn-outline-warning:hover {
+        background-color: #ffc107;
+        color: #fff !important;
+    }
+
+    .mdi {
+        vertical-align: middle;
+    }
+
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+</style>

@@ -1,0 +1,58 @@
+﻿@model IEnumerable<WebVanPhongPham.Models.Category>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="featured__controls text-center my-3">
+            <ul class="list-inline d-inline-flex flex-wrap justify-content-center gap-2">
+                <li class="list-inline-item">
+                    <a class="filter-btn active">Tất cả</a>
+                </li>
+                @foreach (var item in Model)
+                {
+                    <li class="list-inline-item">
+                        <a class="filter-btn"
+                            data-id="@item.CategoryId">
+                            @item.CategoryName
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    .filter-btn {
+        display: inline-block;
+        padding: 8px 18px;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 25px;
+        color: #212529;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.25s ease-in-out;
+    }
+
+    .filter-btn:hover {
+        background-color: #0d6efd;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3);
+     }
+
+    .filter-btn.active {
+        background-color: #0d6efd;
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(13, 110, 253, 0.4);
+     }
+        
+
+    .featured__controls {
+        padding: 10px 0;
+    }
+
+    
+    
+    
+</style>

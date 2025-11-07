@@ -1,0 +1,84 @@
+﻿@model WebVanPhongPham.Models.Customer
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Thông tin khách hàng";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml"; // hoặc _LayoutOgani nếu bạn dùng giao diện khách hàng
+    var totalSpent = ViewBag.TotalSpent ?? 0;
+}
+
+<div class="container py-5">
+    <!-- Card thông tin cá nhân -->
+    <div class="card shadow-lg border-0 rounded-4 mb-4">
+        <div class="card-header bg-primary text-white py-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-user-circle me-2"></i>
+                Thông tin khách hàng
+            </h4>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 fw-bold text-secondary">Họ và tên</dt>
+                <dd class="col-sm-9">@Model.CustomerName</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">Số điện thoại</dt>
+                <dd class="col-sm-9">@Model.CustomerPhone</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">Địa chỉ</dt>
+                <dd class="col-sm-9">@Model.CustomerAddress</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">Email</dt>
+                <dd class="col-sm-9">@Model.CustomerEmail</dd>
+            </dl>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="card-footer bg-light d-flex justify-content-start gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-warning btn-sm">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Chỉnh sửa thông tin
+            </a>
+            <a asp-controller="AccountKH" asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-lock me-1"></i> Thay đổi mật khẩu
+            </a>
+        </div>
+    </div>
+
+    <!-- Khối tổng chi tiêu và lịch sử đơn hàng -->
+    <div class="alert alert-success shadow-sm rounded-4 p-4 text-center">
+        <h5 class="fw-bold text-success mb-3">
+            <i class="fa-solid fa-coins me-2"></i>
+            Tổng số tiền bạn đã chi tiêu:
+        </h5>
+
+        <h3 class="fw-bold text-primary mb-4">
+            @String.Format("{0:N0} ₫", totalSpent)
+        </h3>
+
+        <a asp-controller="OrderKH" asp-action="Index" asp-route-id=@Model.CustomerId
+           class="btn btn-outline-secondary px-4">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> Xem lịch sử đơn hàng
+        </a>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+    .alert-success {
+        background: #e9f9ec;
+        border-color: #c3e6cb;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+</style>

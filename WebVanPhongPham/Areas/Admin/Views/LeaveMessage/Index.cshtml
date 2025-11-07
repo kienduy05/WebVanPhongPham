@@ -1,0 +1,63 @@
+﻿@model IEnumerable<WebVanPhongPham.Models.LeaveMessage>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Lời nhắn khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="content-wrapper">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h3 class="page-title mb-0">
+            <i class="mdi mdi-message-text-outline text-primary me-2"></i>
+            Lời nhắn của khách hàng
+        </h3>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 55%;">
+                                <i class="mdi mdi-email-outline text-secondary me-1"></i> Nội dung lời nhắn
+                            </th>
+                            <th style="width: 30%;">
+                                <i class="mdi mdi-account-circle-outline text-secondary me-1"></i> Khách hàng
+                            </th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    <i class="mdi mdi-information-outline fs-4"></i>
+                                    <p class="mt-2">Chưa có lời nhắn nào từ khách hàng.</p>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="text-dark fw-semibold">@item.LeaveMessageYourMessage</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark px-3 py-2">
+                                            @item.Customer?.CustomerName
+                                        </span>
+                                    </td>
+                                    
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

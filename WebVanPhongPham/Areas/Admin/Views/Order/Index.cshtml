@@ -1,0 +1,73 @@
+﻿@using X.PagedList
+@model PagedList<WebVanPhongPham.Models.Order>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h1>Lịch sử đơn hàng</h1>
+
+<!-- Bộ lọc theo ngày -->
+<div class="mb-3 d-flex align-items-center gap-2">
+    <label class="fw-semibold">Từ ngày:</label>
+    <input type="date" id="fromDate" class="form-control w-auto shadow-sm border-primary" />
+
+    <label class="fw-semibold">Đến ngày:</label>
+    <input type="date" id="toDate" class="form-control w-auto shadow-sm border-primary" />
+
+    <button id="btnFilter" class="btn btn-primary btn-sm shadow-sm">
+        <i class="bi bi-filter"></i> Lọc
+    </button>
+</div>
+
+<!-- Bảng hiển thị -->
+<div id="orderTableContainer">
+    @await Html.PartialAsync("_OrderTablePartial", Model)
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let currentFrom = "";
+            let currentTo = "";
+
+            // Hàm tải dữ liệu AJAX
+            function loadOrders(page, from, to) {
+                $.ajax({
+                    url: '/Admin/Order/Filter',
+                    type: 'GET',
+                    data: { page: page, fromDate: from || null, toDate: to || null },
+                    success: function (result) {
+                        $('#orderTableContainer').html(result);
+                        attachPaginationEvents(); // gắn lại sau khi render
+                    }
+                });
+            }
+
+            // Bấm nút Lọc
+            $('#btnFilter').click(function () {
+                currentFrom = $('#fromDate').val();
+                currentTo = $('#toDate').val();
+                loadOrders(1, currentFrom, currentTo);
+            });
+
+            // Gắn sự kiện cho các link phân trang
+            function attachPaginationEvents() {
+                $('#orderTableContainer').find('.pagination a').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    const href = $(this).attr('href');
+                    const params = new URLSearchParams(href.split('?')[1]);
+                    const page = params.get('page') || 1;
+                    const from = params.get('fromDate') || currentFrom;
+                    const to = params.get('toDate') || currentTo;
+                    loadOrders(page, from, to);
+                });
+            }
+
+            attachPaginationEvents(); // Gắn sự kiện ban đầu
+            loadOrders(1, "", "");   // ✅ Load tất cả khi mở trang
+        });
+    </script>
+}
+

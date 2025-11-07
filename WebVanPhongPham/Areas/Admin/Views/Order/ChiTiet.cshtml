@@ -1,0 +1,144 @@
+﻿@model WebVanPhongPham.Models.Order
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="mdi mdi-file-document-outline me-2"></i> Chi tiết đơn hàng #@Model.OrderId
+        </h4>
+        <a asp-action="Index" class="btn btn-light btn-sm">
+            <i class="mdi mdi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="card-body">
+        <!-- Thông tin đơn hàng -->
+        <h5 class="fw-bold text-primary mb-3">
+            <i class="mdi mdi-receipt me-1"></i> Thông tin đơn hàng
+        </h5>
+        <table class="table table-bordered table-sm mb-4">
+            <tbody>
+                <tr>
+                    <th style="width: 200px;">Mã đơn</th>
+                    <td>#@Model.OrderId</td>
+                </tr>
+                <tr>
+                    <th>Ngày tạo</th>
+                    <td>@Model.OrderCreatedDate?.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+                <tr>
+                    <th>Tổng tiền</th>
+                    <td>
+                        <span class="badge bg-success fs-6">
+                            @String.Format("{0:N0} ₫", Model.OrderTotalPrice)
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Thông tin khách hàng -->
+        <h5 class="fw-bold text-primary mb-3">
+            <i class="mdi mdi-account-outline me-1"></i> Thông tin khách hàng
+        </h5>
+        <table class="table table-bordered table-sm mb-4">
+            <tbody>
+                <tr>
+                    <th style="width: 200px;">Tên khách hàng</th>
+                    <td>@Model.Customer?.CustomerName</td>
+                </tr>
+                <tr>
+                    <th>Số điện thoại</th>
+                    <td>@Model.Customer?.CustomerPhone</td>
+                </tr>
+                <tr>
+                    <th>Địa chỉ</th>
+                    <td>@Model.Customer?.CustomerAddress</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td>@Model.Customer?.CustomerEmail</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Sản phẩm trong đơn -->
+        <h5 class="fw-bold text-primary mb-3">
+            <i class="mdi mdi-package-variant-closed me-1"></i> Sản phẩm trong đơn
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-center">
+                    <tr>
+                        <th style="width: 40%;">Tên sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.OrdersDetails != null && Model.OrdersDetails.Any())
+                    {
+                        foreach (var item in Model.OrdersDetails)
+                        {
+                            <tr class="text-center">
+                                <td class="text-start">@item.Product?.ProductName</td>
+                                <td>@String.Format("{0:N0} ₫", item.Price)</td>
+                                <td>@item.Quantity</td>
+                                <td class="fw-bold text-danger">
+                                    @String.Format("{0:N0} ₫", item.Quantity * item.Price)
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                <i class="mdi mdi-information-outline fs-5"></i> Không có sản phẩm trong đơn hàng.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Nút quay lại -->
+        <div class="text-end mt-4">
+            <a asp-action="Index" class="btn btn-secondary px-4">
+                <i class="mdi mdi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header h4 {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+    }
+
+    .badge.bg-success {
+        background-color: #28a745 !important;
+        font-size: 1rem;
+        padding: 0.5em 0.8em;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        color: #fff;
+    }
+
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+</style>

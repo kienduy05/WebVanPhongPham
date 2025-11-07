@@ -1,0 +1,104 @@
+﻿@model WebVanPhongPham.Models.Customer
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Thêm khách hàng mới";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-alert-circle-outline"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-check-circle-outline"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="mdi mdi-account-plus"></i> Thêm khách hàng mới</h4>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CustomerName" class="form-label fw-bold">Họ tên khách hàng</label>
+                        <input asp-for="CustomerName" class="form-control" placeholder="Nhập họ tên..." />
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CustomerPhone" class="form-label fw-bold">Số điện thoại</label>
+                        <input asp-for="CustomerPhone" class="form-control" placeholder="Nhập số điện thoại..." />
+                        <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CustomerAddress" class="form-label fw-bold">Địa chỉ</label>
+                        <input asp-for="CustomerAddress" class="form-control" placeholder="Nhập địa chỉ..." />
+                        <span asp-validation-for="CustomerAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CustomerEmail" class="form-label fw-bold">Email</label>
+                        <input asp-for="CustomerEmail" class="form-control" placeholder="example@gmail.com" />
+                        <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="mdi mdi-content-save"></i> Lưu khách hàng
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary px-4 ms-2">
+                        <i class="mdi mdi-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <style>
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            border-radius: 6px;
+            transition: box-shadow 0.2s ease-in-out;
+        }
+
+            .form-control:focus {
+                box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+                border-color: #0d6efd;
+            }
+
+        .btn {
+            border-radius: 6px;
+        }
+    </style>
+}
+
+

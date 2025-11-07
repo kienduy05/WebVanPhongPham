@@ -1,0 +1,162 @@
+﻿@model WebVanPhongPham.Models.Product
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container py-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Chỉnh sửa sản phẩm</h4>
+            <a asp-action="Index" class="btn btn-light btn-sm"><i class="bi bi-arrow-left-circle"></i> Quay lại</a>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Edit" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="ProductId" />
+
+                <div class="row g-4">
+                    <!-- Cột 1 -->
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductName" class="form-label fw-bold"></label>
+                            <input asp-for="ProductName" class="form-control" placeholder="Nhập tên sản phẩm" />
+                            <span asp-validation-for="ProductName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductBrand" class="form-label fw-bold"></label>
+                            <input asp-for="ProductBrand" class="form-control" placeholder="Thương hiệu sản phẩm" />
+                            <span asp-validation-for="ProductBrand" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductPrice" class="form-label fw-bold"></label>
+                            <input asp-for="ProductPrice" class="form-control" placeholder="Giá sản phẩm" />
+                            <span asp-validation-for="ProductPrice" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductQuantity" class="form-label fw-bold"></label>
+                            <input asp-for="ProductQuantity" class="form-control" placeholder="Số lượng tồn kho" />
+                            <span asp-validation-for="ProductQuantity" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductIsActive" class="form-label fw-bold"></label>
+                            <select asp-for="ProductIsActive" class="form-select">
+                                <option value="true">Hoạt động</option>
+                                <option value="false">Ngừng kinh doanh</option>
+                            </select>
+                            <span asp-validation-for="ProductIsActive" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Cột 2 -->
+                    <div class="col-md-6">
+                        
+                        
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductImage" class="form-label fw-bold"></label>
+                            <input asp-for="ProductImage" class="form-control" placeholder="Tên file ảnh hoặc URL" id="imageInput" />
+                            <span asp-validation-for="ProductImage" class="text-danger"></span>
+
+                            @* @if (!string.IsNullOrEmpty(Model.ProductImage))
+                            {
+                                <div class="text-center mt-3">
+                                    <img src="~/uploads/products/@Model.ProductImage"
+                                         alt="@Model.ProductName"
+                                         class="img-thumbnail shadow-sm"
+                                         style="width:150px; height:150px; object-fit:cover; border-radius:8px;" />
+                                </div>
+                            } *@
+
+                            <div class="text-center mt-3">
+                                <img id="previewImage" src=@Url.Content(Model.ProductImage != null && Model.ProductImage != "" ? "~/uploads/products/" + Model.ProductImage : "~/uploads/products/no-image.png")
+                                     class="img-thumbnail shadow-sm"
+                                     style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px;" />
+                            </div>
+                            
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="CategoryId" class="form-label fw-bold"></label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductCreatedDate" class="form-label fw-bold"></label>
+                            <input asp-for="ProductCreatedDate" type="date" class="form-control" />
+                            <span asp-validation-for="ProductCreatedDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Toàn dòng -->
+                    <div class="col-12">
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductDescription" class="form-label fw-bold"></label>
+                            <textarea asp-for="ProductDescription" class="form-control" rows="3" placeholder="Mô tả ngắn gọn sản phẩm"></textarea>
+                            <span asp-validation-for="ProductDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="ProductInformation" class="form-label fw-bold"></label>
+                            <textarea asp-for="ProductInformation" class="form-control" rows="3" placeholder="Thông tin chi tiết sản phẩm"></textarea>
+                            <span asp-validation-for="ProductInformation" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-circle"></i> Lưu thay đổi
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary px-4 ms-2">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Hiển thị preview ảnh khi nhập tên file hoặc dán URL
+        document.getElementById("imageInput").addEventListener("input", function () {
+            const url = this.value;
+            const preview = document.getElementById("previewImage");
+            if (url.trim() !== "") {
+                preview.src = "/uploads/products/" + url; // đổi sang thư mục uploads
+            } else {
+                preview.src = "/uploads/products/no-image.png";
+            }
+        });
+    </script>
+
+}
+
+<style>
+    .card {
+        border-radius: 12px;
+    }
+
+    .form-label {
+        color: #0d6efd;
+    }
+
+    textarea {
+        resize: none;
+    }
+
+    .btn-success:hover {
+        background-color: #198754 !important;
+    }
+</style>

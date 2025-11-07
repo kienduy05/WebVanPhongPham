@@ -1,0 +1,81 @@
+﻿@model WebVanPhongPham.Models.ProductSale
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm sale";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <h3 class="fw-bold text-primary mb-4">
+        Chi tiết chương trình giảm giá cho:
+        <span class="text-dark">@Model.Product.ProductName</span>
+    </h3>
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body px-4 py-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Danh mục</label>
+                    <p class="form-control-plaintext">
+                        @Model.Product.Category.CategoryName
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Giảm giá (%)</label>
+                    <p class="form-control-plaintext text-primary fw-bold">
+                        @String.Format("{0:0.##} %", Model.DiscountPercent)
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Giá sau giảm</label>
+                    <p class="form-control-plaintext text-success fw-bold">
+                        @String.Format("{0:N0} ₫", Model.SalePrice)
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Giới hạn số lượng</label>
+                    <p class="form-control-plaintext">
+                        @Model.SaleQtyLimit
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Đã bán</label>
+                    <p class="form-control-plaintext">@Model.SaleQtySold</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary">Trạng thái</label>
+                    <p class="form-control-plaintext">
+                        @if (Model.IsSaled==true)
+                        {
+                            <span class="badge bg-success px-3 py-2">Đang sale</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary px-3 py-2">Ngừng sale</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label fw-bold text-secondary">Ghi chú</label>
+                    <p class="form-control-plaintext">@Model.Note</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-between">
+        <a asp-action="Index" class="btn btn-light border">
+            <i class="mdi mdi-arrow-left"></i> Quay lại danh sách
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.ProductSaleId" class="btn btn-primary">
+            <i class="mdi mdi-pencil"></i> Chỉnh sửa
+        </a>
+    </div>
+</div>

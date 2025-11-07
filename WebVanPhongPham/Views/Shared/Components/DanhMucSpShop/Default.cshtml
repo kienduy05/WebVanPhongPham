@@ -1,0 +1,48 @@
+﻿@model IEnumerable<Category>
+
+@{
+    int currentMid = 0;
+
+    // Ưu tiên lấy từ ViewBag.Mid nếu controller đã set
+    if (ViewBag.Mid != null)
+    {
+        int parsed = 0; // khai báo trước
+        if (int.TryParse(ViewBag.Mid.ToString(), out parsed))
+        {
+            currentMid = parsed;
+        }
+    }
+    else
+    {
+        // Fallback: lấy từ querystring ?mid=...
+        var midStr = Context.Request.Query["mid"].FirstOrDefault();
+        int parsedQ = 0;
+        if (!string.IsNullOrEmpty(midStr) && int.TryParse(midStr, out parsedQ))
+        {
+            currentMid = parsedQ;
+        }
+    }
+}
+
+<div class="sidebar__item">
+    <h4 class="title-dm" style="margin:20px 0px;color: #fff;">Danh mục sản phẩm</h4>
+    <ul class="shop-categories">
+        <li id="0" class="@(currentMid == 0 ? "active" : "")">
+            <a href="@Url.Action("Shop", "Home", new { mid = 0 })"
+               class="shop-category @(currentMid == 0 ? "active" : "")"
+               data-mid="0">Tất cả</a>
+        </li>
+
+        @foreach (var item in Model)
+        {
+            var isActive = currentMid == item.CategoryId;
+            <li id="@item.CategoryId" class="@(isActive ? "active" : "")">
+                <a href='@Url.Action("Shop", "Home", new { mid = item.CategoryId })'
+                   class="shop-category @(isActive ? "active" : "")"
+                   data-mid='@item.CategoryId'>@item.CategoryName</a>
+            </li>
+        }
+    </ul>
+</div>
+
+

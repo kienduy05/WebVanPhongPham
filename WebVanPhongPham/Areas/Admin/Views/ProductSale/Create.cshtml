@@ -1,0 +1,138 @@
+﻿@model WebVanPhongPham.Models.ProductSale
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm sale";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<!-- Alert -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="mdi mdi-alert-circle-outline"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="mdi mdi-check-circle-outline"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container-fluid px-4">
+    <h3 class="fw-bold text-primary mb-4">
+        <i class="mdi mdi-sale"></i> Thêm chương trình giảm giá
+    </h3>
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body px-4 py-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label asp-for="ProductId" class="form-label fw-bold">Sản phẩm</label>
+                        <select id="ProductId" name="ProductId" class="form-select"></select>
+                        <span asp-validation-for="ProductId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DiscountPercent" class="form-label fw-bold">Phần trăm giảm (%)</label>
+                        <input asp-for="DiscountPercent" class="form-control" placeholder="VD: 10" />
+                        <span asp-validation-for="DiscountPercent" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SaleQtyLimit" class="form-label fw-bold">Giới hạn số lượng</label>
+                        <input asp-for="SaleQtyLimit" class="form-control" placeholder="VD: 100" />
+                        <span asp-validation-for="SaleQtyLimit" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="IsSaled" class="form-label fw-bold">Trạng thái</label>
+                        <select asp-for="IsSaled" class="form-select">
+                            <option value="true">Đang sale</option>
+                            <option value="false">Không sale</option>
+                        </select>
+                        <span asp-validation-for="IsSaled" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Note" class="form-label fw-bold">Ghi chú</label>
+                        <textarea asp-for="Note" class="form-control" rows="2" placeholder="Nhập ghi chú (nếu có)"></textarea>
+                        <span asp-validation-for="Note" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-light border">
+                        <i class="mdi mdi-arrow-left"></i> Quay lại danh sách
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="mdi mdi-plus-circle-outline"></i> Thêm mới
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            $('#ProductId').select2({
+                placeholder: 'Nhập tên sản phẩm để tìm...',
+                minimumInputLength: 2,
+                ajax: {
+                    url: '/admin/productsale/search-product',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { term: params.term };
+                    },
+                    processResults: function (data) {
+                        return { results: data };
+                    }
+                },
+                language: {
+                    inputTooShort: function () {
+                        return 'Gõ ít nhất 2 ký tự để tìm sản phẩm';
+                    },
+                    noResults: function () {
+                        return 'Không tìm thấy sản phẩm phù hợp';
+                    }
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .form-label {
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .btn-primary {
+            background-color: #7367F0;
+            border-color: #7367F0;
+        }
+
+            .btn-primary:hover {
+                background-color: #5b53c7;
+            }
+
+        .card {
+            background-color: #fff;
+        }
+    </style>
+}

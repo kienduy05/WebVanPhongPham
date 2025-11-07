@@ -1,0 +1,148 @@
+﻿@{
+    ViewData["Title"] = "ProductDetail";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+@* ronaldo *@
+@model WebVanPhongPham.ViewModels.HomeProductDetailViewModel
+
+<!-- Product Details Section Begin -->
+<section class="product-details spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 position-relative">
+                <div class="product__details__pic">
+                    <div class="product__details__pic__item position-relative">
+                        <img class="product__details__pic__item--large"
+                             src="@(string.IsNullOrEmpty(Model.danhMucSp?.ProductImage) ? Url.Content("~/images/no-image.png") : Url.Content("~/uploads/products/" + Model.danhMucSp.ProductImage))"
+                             alt="@(Model.danhMucSp?.ProductName ?? "Product")" />
+
+                        @* Sale badge trên ảnh nếu có chương trình sale active *@
+                        @if (Model.ActiveSale != null && Model.ActiveSale.IsSaled == true)
+                        {
+                            <span class="sale-badge">-@String.Format("{0:0.##}", Model.ActiveSale.DiscountPercent)%</span>
+                        }
+                    </div>
+                 
+                </div>
+            </div>
+
+            <div class="col-lg-6 col-md-6">
+                <div class="product__details__text">
+                    <h3>@Model.danhMucSp.ProductName</h3>
+                    <div class="product__details__rating">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star-half-o"></i>
+                        <span>(18 đánh giá)</span>
+                    </div>
+
+                    @* Hiển thị giá: nếu có chương trình sale active thì show giá sale và gạch giá gốc *@
+                    @if (Model.ActiveSale != null && Model.ActiveSale.IsSaled == true)
+                    {
+                        <div class="product__details__price">
+                            <span class="old-price me-2">
+                                @String.Format("{0:N0} ₫", Model.danhMucSp.ProductPrice)
+                            </span>
+                            <span class="new-price text-danger fw-bold">
+                                @String.Format("{0:N0} ₫", Model.ActiveSale.SalePrice)
+                            </span>
+                            @* <small class="d-block text-success mt-1">Giảm @String.Format("{0:0.##}%", Model.ActiveSale.DiscountPercent)</small> *@
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="product__details__price">
+                            @String.Format("{0:N0} ₫", Model.danhMucSp.ProductPrice)
+                        </div>
+                    }
+
+                    <p>
+                        @Model.danhMucSp.ProductDescription
+                    </p>
+
+                    
+
+                    <a class="btn btn-sm btn-outline-primary add-to-cart-btn" data-id="@Model.danhMucSp.ProductId">Thêm vào giỏ hàng</a>
+
+                    <ul>
+                        <li><b>Thương hiệu: </b> <span style="color: red">@Model.danhMucSp.ProductBrand</span></li>
+                        <li><b>Số lượng còn lại: </b> <span style="color: red">@Model.danhMucSp.ProductQuantity</span></li>
+                        <li><b>Giao hàng</b> <span>1 ngày | <samp>  Miễn phí ngay hôm nay</samp></span></li>
+                        <li>
+                            <b>Chia sẻ <b>
+                            <div class="share">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                                <a href="#"><i class="fa fa-pinterest"></i></a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-12">
+                <div class="product__details__tab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tabs-1" role="tab"
+                               aria-selected="true">Mô tả</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-2" role="tab"
+                               aria-selected="false">Thông tin chi tiết</a>
+                        </li>
+                        
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="tabs-1" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <p>
+                                    @Model.danhMucSp.ProductDescription
+                                </p>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="tabs-2" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <p>
+                                    @Model.danhMucSp.ProductInformation
+                                </p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .old-price {
+                text-decoration: line-through;
+                color: #6c757d;
+                font-size: 1rem;
+            }
+
+            .new-price {
+                font-size: 1.25rem;
+            }
+
+            .sale-badge {
+                position: absolute;
+                top: 14px;
+                left: 14px;
+                background: #dc3545;
+                color: #fff;
+                padding: 6px 10px;
+                border-radius: 6px;
+                font-weight: 700;
+                z-index: 20;
+                box-shadow: 0 4px 10px rgba(220,53,69,0.12);
+                font-size: 0.9rem;
+            }
+
+        </style>
+    </div>
+</section>
+<!-- Product Details Section End -->

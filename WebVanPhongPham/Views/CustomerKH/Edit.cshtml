@@ -1,0 +1,106 @@
+﻿@model WebVanPhongPham.Models.Customer
+
+@{
+    ViewData["Title"] = "Chỉnh sửa thông tin khách hàng";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+
+<section class="customer-edit spad">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8 col-sm-10">
+                <div class="card shadow-lg border-0 rounded-4 p-4">
+                    <div class="card-body">
+                        <h3 class="text-center text-success fw-bold mb-4">
+                            <i class="fa fa-user-edit"></i> Cập nhật thông tin khách hàng
+                        </h3>
+
+                        <form asp-action="Edit">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            <input type="hidden" asp-for="CustomerId" />
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerName" class="form-label fw-semibold">Họ và tên</label>
+                                <input asp-for="CustomerName" class="form-control form-control-lg" placeholder="Nhập họ tên của bạn" />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerPhone" class="form-label fw-semibold">Số điện thoại</label>
+                                <input asp-for="CustomerPhone" class="form-control form-control-lg" placeholder="Nhập số điện thoại" />
+                                <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerAddress" class="form-label fw-semibold">Địa chỉ</label>
+                                <input asp-for="CustomerAddress" class="form-control form-control-lg" placeholder="Nhập địa chỉ" />
+                                <span asp-validation-for="CustomerAddress" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerEmail" class="form-label fw-semibold">Email</label>
+                                <input asp-for="CustomerEmail" class="form-control form-control-lg" placeholder="Nhập email" />
+                                <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary px-4">
+                                    <i class="fa fa-arrow-left"></i> Quay lại
+                                </a>
+                                <button type="submit" class="btn btn-success px-4">
+                                    <i class="fa fa-save"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<style>
+    .customer-edit {
+        background-color: #f8f9fa;
+        min-height: 90vh;
+        padding-top: 60px;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .form-label {
+        color: #198754;
+        font-size: 15px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 16px;
+    }
+
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+</style>

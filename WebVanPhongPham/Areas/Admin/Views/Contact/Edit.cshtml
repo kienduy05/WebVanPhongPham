@@ -1,0 +1,86 @@
+﻿@model WebVanPhongPham.Models.Contact
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Chỉnh sửa thông tin liên hệ";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="mdi mdi-pencil-box-outline me-2"></i> Chỉnh sửa thông tin liên hệ
+        </h4>
+        <a asp-action="Index" class="btn btn-light btn-sm">
+            <i class="mdi mdi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Edit" class="needs-validation" novalidate>
+            <input type="hidden" asp-for="ContactId" />
+
+            <div class="mb-3">
+                <label asp-for="ContactTitle" class="form-label fw-bold">Tiêu đề</label>
+                <input asp-for="ContactTitle" class="form-control" readonly />
+                <small class="text-muted fst-italic">Không thể sửa tiêu đề</small>
+                <span asp-validation-for="ContactTitle" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactContent" class="form-label fw-bold">Nội dung</label>
+                <textarea asp-for="ContactContent" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ContactContent" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactIcon" class="form-label fw-bold">Icon</label>
+                <input asp-for="ContactIcon" class="form-control" />
+                <span asp-validation-for="ContactIcon" class="text-danger"></span>
+                <div class="mt-2">
+                    <span class="text-muted small">Ví dụ: <code>mdi mdi-email</code>, <code>mdi mdi-phone</code></span><br />
+                    <i class="mdi @Model.ContactIcon fs-4 text-primary"></i> <span class="small text-muted">Xem trước</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-success px-4 me-2">
+                    <i class="mdi mdi-content-save"></i> Lưu thay đổi
+                </button>
+                <a asp-action="Index" class="btn btn-secondary px-4">
+                    <i class="mdi mdi-cancel"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<style>
+    .card {
+        border-radius: 10px;
+    }
+
+    .card-header h4 {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label {
+        color: #333;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+        color: #fff;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        color: #fff;
+    }
+</style>

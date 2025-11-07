@@ -1,0 +1,194 @@
+﻿@using WebVanPhongPham.Models
+@using X.PagedList
+@model PagedList<Customer>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0 text-primary">
+        <i class="mdi mdi-account-multiple-outline"></i> Danh sách khách hàng
+    </h2>
+    <a asp-action="Create" class="btn btn-success">
+        <i class="mdi mdi-account-plus"></i> Thêm khách hàng
+    </a>
+</div>
+
+<!-- 🔍 Thanh tìm kiếm khách hàng -->
+<div class="card shadow-sm border-0 mb-4 p-3 bg-light">
+    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
+        <div class="search-box w-100 w-md-50 mb-3 mb-md-0">
+            <input type="text" id="searchInput" class="form-control shadow-sm"
+                   placeholder="🔍 Nhập từ khóa tìm kiếm...">
+        </div>
+        <div class="filter-options d-flex align-items-center flex-wrap ms-md-4">
+            <label class="form-check-label fw-semibold me-3">
+                <input class="form-check-input me-1" type="radio" name="filterType" id="filterName" value="name" checked>
+                Họ tên
+            </label>
+            <label class="form-check-label fw-semibold me-3">
+                <input class="form-check-input me-1" type="radio" name="filterType" id="filterEmail" value="email">
+                Email
+            </label>
+            <label class="form-check-label fw-semibold">
+                <input class="form-check-input me-1" type="radio" name="filterType" id="filterPhone" value="phone">
+                SĐT
+            </label>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="mdi mdi-alert-circle-outline"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="mdi mdi-check-circle-outline"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div id="customerTableContainer">
+    @await Html.PartialAsync("_CustomerTablePartial", Model)
+</div>
+
+@section Scripts {
+    <script>
+        let typingTimer;
+
+        // Gõ chữ để tìm kiếm realtime
+        $('#searchInput').on('input', function () {
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(function () {
+                loadCustomers(1);
+            }, 300);
+        });
+
+        // Thay đổi loại lọc (radio)
+        $('input[name="filterType"]').on('change', function () {
+            loadCustomers(1);
+        });
+
+        // Phân trang bằng AJAX
+        $(document).on('click', '.page-link', function (e) {
+            e.preventDefault();
+            const url = $(this).attr('href');
+            if (url) {
+                $.get(url, function (data) {
+                    $('#customerTableContainer').html(data);
+                });
+            }
+        });
+
+        // Hàm load khách hàng AJAX
+        function loadCustomers(page) {
+            const keyword = $('#searchInput').val();
+            const filterType = $('input[name="filterType"]:checked').val();
+
+            $.ajax({
+                url: '@Url.Action("Search", "Customer", new { area = "Admin" })',
+                type: 'GET',
+                data: { keyword: keyword, filterType: filterType, page: page },
+                success: function (result) {
+                    $('#customerTableContainer').html(result);
+                },
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+    </script>
+
+    <style>
+        /* Làm đẹp khung tìm kiếm */
+        .card.bg-light {
+            border-left: 5px solid #4B49AC;
+        }
+
+        .form-check-input:checked {
+            background-color: #4B49AC;
+            border-color: #4B49AC;
+        }
+
+        #searchInput {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 6px;
+        }
+
+        .form-check-label {
+            color: #333;
+        }
+
+        .card-header {
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #4B49AC;
+            border-color: #4B49AC;
+        }
+
+        .pagination .page-link {
+            color: #4B49AC;
+        }
+
+        /* 🔹 Giãn cách đều khung lọc */
+        .card.bg-light {
+            border-left: 5px solid #4B49AC;
+            border-radius: 10px;
+        }
+
+        .search-box input {
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 15px;
+        }
+
+        .filter-options label {
+            display: flex;
+            align-items: center;
+            margin-right: 16px;
+            font-weight: 500;
+            color: #444;
+            cursor: pointer;
+        }
+
+        .filter-options input[type="radio"] {
+            accent-color: #4B49AC;
+            transform: scale(1.15);
+            margin-right: 6px;
+        }
+
+        .filter-options label:hover {
+            color: #4B49AC;
+            transition: 0.2s;
+        }
+     
+    </style>
+}

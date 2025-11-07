@@ -1,0 +1,67 @@
+﻿@model IEnumerable<WebVanPhongPham.Models.Order>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-success">
+            <i class="fa-solid fa-box-archive me-2"></i> Lịch sử đơn hàng của bạn
+        </h2>
+        <p class="text-muted">Xem lại các đơn hàng đã mua và chi tiết từng đơn</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center shadow-sm">
+            <i class="fa-solid fa-info-circle me-2"></i> Bạn chưa có đơn hàng nào!
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table align-middle table-hover">
+                <thead class="table-success text-center">
+                    <tr>
+                        <th>Mã đơn hàng</th>
+                        <th>Tổng tiền</th>
+                        <th>Ngày đặt</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="text-center">
+                            <td class="fw-bold text-primary">#@item.OrderId</td>
+                            <td class="text-danger fw-semibold">
+                                @String.Format("{0:N0} ₫", item.OrderTotalPrice ?? 0)
+                            </td>
+                            <td>@item.OrderCreatedDate?.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <a asp-action="ChiTietKH" asp-route-id="@item.OrderId"
+                                asp-route-customerId ="@item.CustomerId"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="fa-solid fa-eye me-1"></i> Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // hiệu ứng hover nhẹ cho hàng
+        document.querySelectorAll('table tr').forEach(tr => {
+            tr.addEventListener('mouseenter', () => tr.classList.add('table-active'));
+            tr.addEventListener('mouseleave', () => tr.classList.remove('table-active'));
+        });
+    </script>
+}

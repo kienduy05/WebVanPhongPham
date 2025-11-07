@@ -1,0 +1,97 @@
+﻿@model WebVanPhongPham.Models.ViewModels.RegisterViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Đăng ký - VAShop</title>
+
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/vendors/mdi/css/materialdesignicons.min.css">
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/vendors/css/vendor.bundle.base.css">
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/css/style.css">
+</head>
+<body>
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper full-page-wrapper">
+            <div class="content-wrapper d-flex align-items-center auth">
+                <div class="row flex-grow">
+                    <div class="col-lg-5 mx-auto">
+                        <div class="auth-form-light text-left p-5 rounded-4 shadow">
+                            <div class="brand-logo text-center mb-3">
+                                <img src="~/LayoutAdmin/assets/images/logo.svg" alt="VAShop" width="150">
+                            </div>
+
+                            <h4 class="text-center mb-1">Tạo tài khoản mới tại <span class="text-success">VAShop</span></h4>
+                            <h6 class="font-weight-light text-center mb-4">Vui lòng nhập đầy đủ thông tin</h6>
+
+                            @if (TempData["Error"] != null)
+                            {
+                                <div class="alert alert-danger text-center fw-semibold">@TempData["Error"]</div>
+                            }
+                            @if (TempData["Success"] != null)
+                            {
+                                <div class="alert alert-success text-center fw-semibold">@TempData["Success"]</div>
+                            }
+
+                            <form asp-action="Register" method="post" novalidate>
+                                @Html.AntiForgeryToken()
+
+                                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                                <!-- KHÁCH HÀNG -->
+                                <div class="form-group mb-2">
+                                    <input asp-for="CustomerName" class="form-control form-control-lg" placeholder="Họ và tên" />
+                                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-2">
+                                    <input asp-for="CustomerPhone" class="form-control form-control-lg" placeholder="Số điện thoại" />
+                                    <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-2">
+                                    <input asp-for="CustomerAddress" class="form-control form-control-lg" placeholder="Địa chỉ" />
+                                    <span asp-validation-for="CustomerAddress" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <input asp-for="CustomerEmail" class="form-control form-control-lg" placeholder="Email" />
+                                    <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                                </div>
+
+                                <hr />
+
+                                <!-- ACCOUNT -->
+                                <div class="form-group mb-2">
+                                    <input asp-for="Username" class="form-control form-control-lg" placeholder="Tên đăng nhập" />
+                                    <span asp-validation-for="Username" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-2">
+                                    <input asp-for="Password" class="form-control form-control-lg" placeholder="Mật khẩu" />
+                                    <span asp-validation-for="Password" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-4">
+                                    <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Nhập lại mật khẩu" />
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                </div>
+
+                                <button type="submit" class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn">
+                                    ĐĂNG KÝ
+                                </button>
+
+                                <div class="text-center mt-4 font-weight-light">
+                                    Đã có tài khoản? <a asp-action="Login" class="text-success fw-semibold">Đăng nhập ngay</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

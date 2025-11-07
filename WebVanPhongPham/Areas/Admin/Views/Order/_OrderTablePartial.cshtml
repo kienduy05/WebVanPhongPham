@@ -1,0 +1,109 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model PagedList<WebVanPhongPham.Models.Order>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="mdi mdi-cart-outline me-2"></i> Danh sách đơn hàng
+        </h4>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr class="text-center">
+                    <th>Mã đơn hàng</th>
+                    <th>Ngày tạo</th>
+                    <th>Tổng tiền</th>
+                    <th>Khách hàng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="text-center">
+                            <td><strong>#@item.OrderId</strong></td>
+                            <td>@item.OrderCreatedDate</td>
+                            <td>
+                                <span class="badge bg-success fs-6">
+                                    @String.Format("{0:N0} ₫", item.OrderTotalPrice)
+                                </span>
+                            </td>
+                            <td>@item.Customer?.CustomerName</td>
+                            <td>
+                                <a asp-action="ChiTiet"
+                                   asp-route-id="@item.OrderId"
+                                   asp-route-customerId="@item.CustomerId"
+                                   class="btn btn-sm btn-outline-primary px-3">
+                                    <i class="mdi mdi-eye-outline"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="mdi mdi-information-outline fs-4"></i>
+                            <br />
+                            Không có đơn hàng nào.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer bg-light text-center">
+        @Html.PagedListPager(
+        Model,
+        page => Url.Action("Filter", "Order", new
+        {
+            area = "Admin",
+            page = page,
+            fromDate = ViewBag.FromDate,
+            toDate = ViewBag.ToDate
+        }),
+                new X.PagedList.Mvc.Core.PagedListRenderOptions()
+                {
+                    LiElementClasses = new List<string> { "page-item" },
+                    PageClasses = new List<string> { "page-link" },
+                    ContainerDivClasses = new[] { "pagination justify-content-center mt-3" }
+                }
+                )
+    </div>
+
+</div>
+
+<style>
+    .table thead th {
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: #495057;
+    }
+
+    .badge.bg-success {
+        background-color: #28a745 !important;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: #fff !important;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: #fff;
+    }
+
+    .pagination .page-link {
+        color: #0d6efd;
+    }
+</style>

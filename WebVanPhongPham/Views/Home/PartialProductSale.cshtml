@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Product>
+
+<div class="product-carousel-container">
+    <div class="product-carousel">
+        @foreach (var item in Model)
+        {
+            var sale = item.ProductSales.FirstOrDefault(ps => ps.IsSaled == true);
+            var salePrice = sale?.SalePrice ?? item.ProductPrice;
+            var discount = sale?.DiscountPercent ?? 0;
+            var quantitySold = sale?.SaleQtySold ?? 0;
+            var ConLai = sale?.SaleQtyLimit - quantitySold ?? 0;
+
+            <div class="product-item card shadow-sm border-0 text-center position-relative">
+
+                @if (discount > 0)
+                {
+                    <span class="badge-sale bg-danger text-white px-2 py-1 small fw-bold">
+                        -@discount%
+                    </span>
+                    <span class="badge-stock bg-primary text-white px-2 py-1 small fw-bold">
+                        Còn lại:  @ConLai 
+                    </span>
+                }
+                
+                <div class="p-3">
+                    @if (!string.IsNullOrEmpty(item.ProductImage))
+                    {
+                        <img src="~/uploads/products/@item.ProductImage"
+                             alt="@item.ProductName"
+                             class="img-fluid product-img" />
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png"
+                             alt="No Image"
+                             class="img-fluid product-img" />
+                    }
+                </div>
+
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2 product-name">
+                        <a asp-controller="Home" asp-action="ProductDetail" asp-route-maSp="@item.ProductId"
+                           class="text-decoration-none text-dark">
+                            @item.ProductName
+                        </a>
+                    </h6>
+                    <div>
+                        <span class="text-muted text-decoration-line-through me-2">
+                            @String.Format("{0:N0} ₫", item.ProductPrice)
+                        </span>
+                        <span class="text-danger fw-bold">
+                            @String.Format("{0:N0} ₫", salePrice)
+                        </span>
+                    </div>
+
+                    <button class="btn btn-sm btn-outline-danger mt-2 add-to-cart-btn" data-id="@item.ProductId">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+

@@ -1,0 +1,86 @@
+﻿@model WebVanPhongPham.Models.Customer
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="mdi mdi-account-details"></i> Thông tin chi tiết khách hàng</h4>
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="mdi mdi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-account"></i> Họ và tên
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerName</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-phone"></i> Số điện thoại
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerPhone</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-home-map-marker"></i> Địa chỉ
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerAddress</dd>
+
+                <dt class="col-sm-3 fw-bold text-secondary">
+                    <i class="mdi mdi-email"></i> Email
+                </dt>
+                <dd class="col-sm-9">@Model.CustomerEmail</dd>
+            </dl>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-end">
+            <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-warning me-2">
+                <i class="mdi mdi-pencil"></i> Sửa
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="mdi mdi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <style>
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        dt {
+            padding-top: 8px;
+            color: #495057;
+        }
+
+        dd {
+            padding-top: 8px;
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .card-header h4 {
+            font-weight: 600;
+        }
+
+        .btn-warning, .btn-secondary {
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+            .btn-warning:hover {
+                background-color: #f1c40f;
+                color: #fff;
+            }
+    </style>
+
+}

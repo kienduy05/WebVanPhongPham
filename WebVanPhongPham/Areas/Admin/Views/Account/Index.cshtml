@@ -1,0 +1,149 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using WebVanPhongPham.Models
+@using X.PagedList.Mvc.Core
+@model X.PagedList.IPagedList<Account>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary mb-0">
+        <i class="mdi mdi-account-multiple-outline"></i> Danh sách tài khoản
+    </h2>
+    <a class="btn btn-success shadow-sm" asp-action="Create">
+        <i class="mdi mdi-account-plus"></i> Thêm tài khoản
+    </a>
+</div>
+
+<!-- Thanh filter -->
+<div class="card shadow-sm border-0 mb-4 p-3 bg-light">
+    <ul class="nav nav-pills justify-content-center flex-wrap gap-2">
+        <li class="nav-item">
+            <a class="nav-link filter-link active" data-mid="">
+                <i class="mdi mdi-format-list-bulleted"></i> Tất cả
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link filter-link" data-mid="1">
+                <i class="mdi mdi-shield-account-outline"></i> Admin 
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link filter-link" data-mid="0">
+                <i class="mdi mdi-account-outline"></i> Khách hàng
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Alert -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="mdi mdi-alert-circle-outline"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="mdi mdi-check-circle-outline"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Bảng tài khoản -->
+<div id="accountTableContainer">
+    @await Html.PartialAsync("_AccountTablePartialFull", Model)
+</div>
+
+@section Scripts {
+    <script>
+        // 🔹 Bấm nút filter
+        $(document).on('click', '.filter-link', function (e) {
+            e.preventDefault();
+            const mid = $(this).data('mid');
+            $('.filter-link').removeClass('active');
+            $(this).addClass('active');
+            loadAccounts(mid, 1);
+        });
+
+        // 🔹 Phân trang AJAX
+        $(document).on('click', '.page-link', function (e) {
+            e.preventDefault();
+            const url = $(this).attr('href');
+            $.get(url, function (data) {
+                $('#accountTableContainer').html(data);
+            });
+        });
+
+        // 🔹 Hàm load dữ liệu AJAX
+        function loadAccounts(mid, page) {
+            $.ajax({
+                url: '@Url.Action("Filter", "Account", new { area = "Admin" })',
+                type: 'GET',
+                data: { mid: mid, page: page },
+                success: function (result) {
+                    $('#accountTableContainer').html(result);
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert('Lỗi tải dữ liệu');
+                }
+            });
+        }
+    </script>
+
+    <style>
+        /* ----- NAV FILTER ----- */
+        .nav-pills .nav-link {
+            color: #4B49AC;
+            border: 1px solid #4B49AC;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            border-radius: 6px;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+            .nav-pills .nav-link.active,
+            .nav-pills .nav-link:hover {
+                background-color: #4B49AC;
+                color: #fff !important;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 6px rgba(75, 73, 172, 0.3);
+            }
+
+        /* ----- ALERTS ----- */
+        .alert {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* ----- BUTTONS ----- */
+        .btn-success {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+            font-weight: 500;
+        }
+
+            .btn-success:hover {
+                background-color: #45a049;
+                border-color: #45a049;
+            }
+
+        /* ----- TITLE & CARD ----- */
+        h2 {
+            letter-spacing: 0.3px;
+        }
+
+        .card.bg-light {
+            border-left: 5px solid #4B49AC;
+            border-radius: 10px;
+        }
+
+        
+    </style>
+}

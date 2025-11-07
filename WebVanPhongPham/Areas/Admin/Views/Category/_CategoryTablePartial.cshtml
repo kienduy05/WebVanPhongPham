@@ -1,0 +1,53 @@
+﻿@model IEnumerable<WebVanPhongPham.Models.Category>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="card-title text-primary mb-0">
+                <i class="mdi mdi-format-list-bulleted me-2"></i> Danh mục sản phẩm
+            </h2>
+            <a asp-action="Create" class="btn btn-success btn-sm">
+                <i class="mdi mdi-plus-circle"></i> Thêm danh mục
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle text-center">
+                <thead class="table-primary">
+                    <tr>
+                        <th style="width: 100px;">Mã danh mục</th>
+                        <th>Tên danh mục</th>
+                        <th style="width: 180px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.CategoryId</td>
+                                <td class="text-start">@item.CategoryName</td>
+                                <td>
+                                    <a class="btn btn-info btn-sm me-1" asp-action="Edit" asp-route-id="@item.CategoryId">
+                                        <i class="mdi mdi-pencil"></i> Sửa
+                                    </a>
+                                    <a class="btn btn-danger btn-sm" asp-action="Delete" asp-route-id="@item.CategoryId">
+                                        <i class="mdi mdi-delete"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">Chưa có danh mục nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

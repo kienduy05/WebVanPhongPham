@@ -1,0 +1,105 @@
+﻿@model WebVanPhongPham.Models.Product
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="bi bi-box-seam"></i> Chi tiết sản phẩm</h3>
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left-circle"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-4 text-center">
+                    @if (!string.IsNullOrEmpty(Model.ProductImage))
+                    {
+                        <img src="~/uploads/products/@Model.ProductImage"
+                             alt="@Model.ProductName"
+                             class="img-thumbnail shadow-sm"
+                             style="width: 100%; max-width: 280px; border-radius: 10px;" />
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png"
+                             alt="Không có ảnh"
+                             class="img-thumbnail shadow-sm"
+                             style="width: 100%; max-width: 280px; border-radius: 10px;" />
+                    }
+                </div>
+
+                <div class="col-md-8">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th class="text-muted" style="width: 35%">Tên sản phẩm:</th>
+                                <td class="fw-bold">@Model.ProductName</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Giá bán:</th>
+                                <td class="fw-bold text-danger">@String.Format("{0:N0} ₫", Model.ProductPrice)</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Số lượng tồn:</th>
+                                <td>@Model.ProductQuantity</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Thương hiệu:</th>
+                                <td>@Model.ProductBrand</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Trạng thái:</th>
+                                <td>
+                                    @if (Model.ProductIsActive == true)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Ngừng kinh doanh</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Danh mục:</th>
+                                <td>@Model.Category?.CategoryName</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Ngày tạo:</th>
+                                <td>@Model.ProductCreatedDate?.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-primary"><i class="bi bi-info-circle"></i> Mô tả</h5>
+                    <p class="border p-3 rounded bg-light">@Model.ProductDescription</p>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-primary"><i class="bi bi-file-earmark-text"></i> Thông tin chi tiết</h5>
+                    <p class="border p-3 rounded bg-light">@Model.ProductInformation</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light text-end">
+            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning btn-sm">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa
+            </a>
+            <a asp-action="Index" class="btn btn-secondary btn-sm">
+                <i class="bi bi-list-ul"></i> Trở về danh sách
+            </a>
+        </div>
+    </div>
+</div>

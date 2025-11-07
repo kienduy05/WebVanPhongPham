@@ -1,0 +1,111 @@
+﻿@model WebVanPhongPham.Models.Order
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_LayoutOgani.cshtml";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-success">
+            <i class="fa-solid fa-file-invoice-dollar me-2"></i> Chi tiết đơn hàng #@Model.OrderId
+        </h2>
+        <p class="text-muted">Xem thông tin đơn hàng, khách hàng và các sản phẩm đã mua</p>
+    </div>
+
+    <!-- 🧾 Thông tin đơn hàng -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-header bg-success text-white fw-bold">
+            <i class="fa-solid fa-receipt me-2"></i> Thông tin đơn hàng
+        </div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Mã đơn hàng:</div>
+                <div class="col-md-8">#@Model.OrderId</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Ngày tạo:</div>
+                <div class="col-md-8">@Model.OrderCreatedDate?.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Tổng tiền:</div>
+                <div class="col-md-8 text-danger fw-bold">
+                    @String.Format("{0:N0} ₫", Model.OrderTotalPrice)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 👤 Thông tin khách hàng -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-header bg-primary text-white fw-bold">
+            <i class="fa-solid fa-user me-2"></i> Thông tin khách hàng
+        </div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Họ tên:</div>
+                <div class="col-md-8">@Model.Customer?.CustomerName</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Số điện thoại:</div>
+                <div class="col-md-8">@Model.Customer?.CustomerPhone</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Địa chỉ:</div>
+                <div class="col-md-8">@Model.Customer?.CustomerAddress</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4 fw-semibold text-secondary">Email:</div>
+                <div class="col-md-8">@Model.Customer?.CustomerEmail</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📦 Sản phẩm trong đơn -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-warning fw-bold">
+            <i class="fa-solid fa-box-open me-2"></i> Sản phẩm trong đơn hàng
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center align-middle">
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var item in Model.OrdersDetails)
+                    {
+                        <tr>
+                            <td>@stt</td>
+                            <td class="fw-semibold">@item.Product?.ProductName</td>
+                            <td>@String.Format("{0:N0} ₫", item.Price)</td>
+                            <td>@item.Quantity</td>
+                            <td class="text-danger fw-bold">@String.Format("{0:N0} ₫", item.Quantity * item.Price)</td>
+                        </tr>
+                        stt++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-end bg-light">
+            <h5 class="fw-bold text-danger mb-0">
+                Tổng cộng: @String.Format("{0:N0} ₫", Model.OrderTotalPrice)
+            </h5>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-action="Index" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+</div>

@@ -1,0 +1,88 @@
+﻿@using X.PagedList.Mvc.Core
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model X.PagedList.IPagedList<WebVanPhongPham.Models.Product>
+
+<table class="table table-hover align-middle shadow-sm border rounded">
+    <thead class="table-info text-center">
+        <tr>
+            <th style="width: 18%">Tên sản phẩm</th>
+            <th style="width: 10%">Ảnh</th>
+            <th style="width: 10%">Giá</th>
+            <th style="width: 8%">Số lượng</th>
+            <th style="width: 10%">Trạng thái</th>
+            <th style="width: 10%">Thương hiệu</th>
+            <th style="width: 10%">Danh mục</th>
+            <th style="width: 20%">Thao tác</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@item.ProductName</td>
+
+                <td class="text-center">
+                    @if (!string.IsNullOrEmpty(item.ProductImage))
+                    {
+                        <img src="~/uploads/products/@item.ProductImage" alt="@item.ProductName"
+                             class="img-thumbnail shadow-sm"
+                             style="width:70px; height:70px; object-fit:cover; border-radius:8px;" />
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png" alt="No Image"
+                             class="img-thumbnail shadow-sm"
+                             style="width:70px; height:70px; object-fit:cover; border-radius:8px;" />
+                    }
+                </td>
+
+                <td class="text-danger fw-bold text-center">@String.Format("{0:N0} ₫", item.ProductPrice)</td>
+                <td class="text-center">@item.ProductQuantity</td>
+
+                <td class="text-center">
+                    @if (item.ProductIsActive == true)
+                    {
+                        <span class="badge bg-success px-3 py-2">Hoạt động</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2">Ngừng KD</span>
+                    }
+                </td>
+
+                <td class="text-center">@item.ProductBrand</td>
+                <td class="text-center">@item.Category?.CategoryName</td>
+
+                <td class="text-center">
+                    <a class="btn btn-sm btn-outline-primary me-1"
+                       asp-action="Edit"
+                       asp-route-id="@item.ProductId">
+                        <i class="bi bi-pencil-square"></i> Sửa
+                    </a>
+                    <a class="btn btn-sm btn-outline-info me-1"
+                       asp-action="Details"
+                       asp-route-id="@item.ProductId">
+                        <i class="bi bi-eye"></i> Xem
+                    </a>
+                    <a class="btn btn-sm btn-outline-danger"
+                       asp-action="Delete"
+                       asp-route-id="@item.ProductId"
+                       onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')">
+                        <i class="bi bi-trash"></i> Xóa
+                    </a>
+                    
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+@Html.PagedListPager(Model,
+page => Url.Action("Filter", "Product", new { area = "Admin", page = page, categoryId = ViewBag.SelectedCategoryId }),
+    new X.PagedList.Mvc.Core.PagedListRenderOptions()
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" }
+    })
